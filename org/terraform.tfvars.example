@@ -1,0 +1,11 @@
+# Management account.
+management_account_id = "123456789012"
+
+# Root email for the new Bedrock account.
+bedrock_account_email = "you+bedrock@example.com"
+
+# Recipients of the real_charges budget alerts.
+real_charges_alert_emails = ["you@example.com"]
+
+# Optional monthly limit of real charges in USD.
+# real_charges_limit_usd = 50

@@ -2,6 +2,8 @@
 # budgets, usually within minutes instead of hours. This is not yet a valid terraform block so it's
 # manually implemented using the ai-cost-budget.sh script.
 
+data "aws_default_tags" "this" {}
+
 locals {
   ai_cost_budget_name = "ai-cost-budget"
 
@@ -37,6 +39,8 @@ locals {
       ApprovalModel    = "AUTOMATIC"
       Subscribers      = [for address in var.real_charges_alert_emails : { SubscriptionType = "EMAIL", Address = address }]
     }
+
+    tags = [for key, value in data.aws_default_tags.this.tags : { Key = key, Value = value }]
   }
 }
 
@@ -82,7 +86,8 @@ resource "terraform_data" "ai_cost_budget" {
       BUDGET        = jsonencode(local.ai_cost_budget.budget)
       NOTIFICATION  = jsonencode(local.ai_cost_budget.notification)
       SUBSCRIBERS   = jsonencode(local.ai_cost_budget.subscribers)
-      RESOURCE_TAGS = jsonencode([for key, value in { ManagedBy = "terraform", Project = "aws-mmalenic" } : { Key = key, Value = value }])
+      RESOURCE_TAGS = jsonencode(local.ai_cost_budget.tags)
+      TAG_KEYS      = join("\n", keys(data.aws_default_tags.this.tags))
       ACTION_CREATE = jsonencode(merge(local.ai_cost_budget.action, { ActionType = "BLOCK_SERVICE" }))
       ACTION_UPDATE = jsonencode(local.ai_cost_budget.action)
     }

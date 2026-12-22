@@ -9,7 +9,7 @@
 #   AWS_PROFILE, ACCOUNT_ID, BUDGET_NAME   always
 #   BUDGET                                 apply: the Budget object
 #   NOTIFICATION, SUBSCRIBERS              apply: the budget alert
-#   RESOURCE_TAGS                          apply: tags for a new budget
+#   RESOURCE_TAGS, TAG_KEYS                apply: the budget's tags, and their keys one per line
 #   ACTION_CREATE, ACTION_UPDATE           apply: CreateBudgetAction and UpdateBudgetAction
 
 set -euo pipefail
@@ -58,6 +58,19 @@ budget_exists() {
   fail "couldn't read budget $BUDGET_NAME."
 }
 
+# Sets the budget's tags.
+sync_tags() {
+  local arn="arn:aws:budgets::$ACCOUNT_ID:budget/$BUDGET_NAME" key
+  aws budgets tag-resource --resource-arn "$arn" --resource-tags "$RESOURCE_TAGS"
+  for key in $(aws budgets list-tags-for-resource --resource-arn "$arn" --query 'ResourceTags[].Key' --output text); do
+    [[ $key == None || $key == aws:* ]] && continue
+    if ! grep -qxF -- "$key" <<<"$TAG_KEYS"; then
+      log "removing tag $key"
+      aws budgets untag-resource --resource-arn "$arn" --resource-tag-keys "$key"
+    fi
+  done
+}
+
 action_ids() {
   aws budgets describe-budget-actions-for-budget --account-id "$ACCOUNT_ID" --budget-name "$BUDGET_NAME" \
     --query "Actions[?ActionType=='$1'].ActionId" --output text
@@ -72,6 +85,7 @@ apply() {
       --notification "$NOTIFICATION"
     aws budgets create-notification --account-id "$ACCOUNT_ID" --budget-name "$BUDGET_NAME" \
       --notification "$NOTIFICATION" --subscribers "$SUBSCRIBERS"
+    sync_tags
   else
     log "creating budget $BUDGET_NAME"
     aws budgets create-budget --account-id "$ACCOUNT_ID" --budget "$BUDGET" \

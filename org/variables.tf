@@ -42,3 +42,9 @@ variable "real_charges_alert_emails" {
   description = "Email addresses notified by the real_charges budget."
   type        = list(string)
 }
+
+variable "ai_cost_budget_limit_usd" {
+  description = "Monthly limit in USD for the AI cost budget."
+  type        = number
+  default     = 300
+}

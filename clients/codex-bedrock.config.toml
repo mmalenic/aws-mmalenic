@@ -1,0 +1,13 @@
+model_provider = "amazon-bedrock-runtime"
+model = "global.openai.gpt-6.2-sol"
+
+# The Runtime provider doesn't support hosted web search.
+web_search = "disabled"
+
+[model_providers.amazon-bedrock-runtime.aws]
+profile = "mmalenic_bedrock"
+region = "ap-southeast-2"
+
+[model_providers.amazon-bedrock-runtime.aws.auth_refresh]
+command = "aws"
+args = ["sso", "login", "--sso-session", "mmalenic"]

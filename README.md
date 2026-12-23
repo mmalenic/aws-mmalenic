@@ -6,14 +6,15 @@ Budget alerts are configured to cut off the bedrock account after a certain amou
 
 ## Project Layout
 
-- `org/`: the management account, organization,`bedrock` account, `admin` user and role, and budget alerts.
-- `bedrock-account/`: the `bedrock` account with a dedicated bedrock role.
+- `org/`: the management account, organization, `bedrock` account, IAM Identity Center user and permission sets,
+  centralised root access, and budget alerts.
 - `clients/`: client configuration for coding agents like Claude Code or Pi.
 
 ## Prerequisites
 
 - Terraform 1.10 or later, and AWS CLI 2.43.1 or later.
-- The `admin` user's console password and MFA device.
+- Your IAM Identity Center password and MFA device. If Identity Center isn't available, the fallback is the management
+  account's root user.
 
 ### Local setup
 
@@ -27,28 +28,33 @@ echo 'source ~/projects/aws-mmalenic/clients/aliases.sh' >> ~/.zshrc   # or ~/.b
 The local aliases provide example configs for coding agents like Claude Code, Codex, opencode and pi.
 The profiles add the necessary AWS profiles that alises can use through the bedrock account, including:
 
-| Profile                  | File                  | Description                                                    |
-| ------------------------ | --------------------- | -------------------------------------------------------------- |
-| `mmalenic-login`         | `~/.aws/login.config` | The `aws login` session as the IAM user `admin`.               |
-| `mmalenic`               | `~/.aws/config`       | Passes the login session's credentials for tools like Granted. |
-| `mmalenic_admin`         | `~/.aws/config`       | The `admin` role in the management account.                    |
-| `mmalenic_bedrock`       | `~/.aws/config`       | The Bedrock role in the `bedrock` account.                     |
-| `mmalenic_bedrock_admin` | `~/.aws/config`       | The `admin` role insider the `bedrock` account for management. |
+| Profile                  | Description                                      |
+| ------------------------ | ------------------------------------------------ |
+| `mmalenic_admin`         | `AdministratorAccess` in the management account. |
+| `mmalenic_bedrock`       | `BedrockInference` in the `bedrock` account.     |
+| `mmalenic_bedrock_admin` | `AdministratorAccess` in the `bedrock` account.  |
+
+They share the `mmalenic` sso-session.
 
 ## Deploy steps
 
-After filling in the real values for the `terraform.tfvars.example` inside the `org` and `bedrock` directories, run
-the terraform deployment separately in each directory using credentials for the target account:
+Fill in `org/terraform.tfvars` from `org/terraform.tfvars.example`. The management account in it is an existing
+account that becomes the organization's management account. Identity Center can only be turned on once the
+organization exists, so a new account needs temporary admin credentials for the first steps, such as an IAM user
+deleted afterwards.
 
-```sh
-(cd org && terraform init && terraform apply)
-(cd bedrock-account && terraform init && terraform apply)
-```
+1. Apply `org/`: `(cd org && terraform init && terraform apply)`.
+2. Turn on IAM Identity Center. AWS has no API for this, so it's a console step: open
+   **IAM Identity Center**, choose **Enable** and pick **Single-Region instance**.
+   Then under **Settings**, **Authentication**, **Standard authentication**, choose **Configure** and turn on
+   **Send email OTP**, so that the user Terraform creates can set a password. MFA is on by default.
+3. Fill in `identity_center_user` in `org/terraform.tfvars` and apply `org/` again, as in step 1.
+4. Run `clients/aws-profiles.sh`, then `mmalenic-login`. The first sign-in emails a code to set a password, then
+   asks for MFA.
 
-The account filled in the `terraform.tfvars` is an existing account that will be converted into an AWS organization.
-Any emails sent to the configured email addresses should be confirmed. If this is a new organisation you may have to
-re-apply the org terraform until the ai cost budget is created fully as AWS doesn't immediately recognise the new
-account and requires it to create the budget.
+Confirm the emails AWS sends to the alert addresses. If this
+is a new organisation you may have to re-apply `org/` until the AI cost budget is created fully, as AWS doesn't
+immediately recognise the new account and requires it to create the budget.
 
 ## Spending limit
 
@@ -67,5 +73,6 @@ pre-commit install && pre-commit run --all-files
 
 ## Notes
 
-- State is kept locally in each stack under `terraform.tfstate` to avoid costs on S3.
+- State is kept locally in `org/terraform.tfstate` to avoid costs on S3.
 - The organization and the member account have `prevent_destroy` set meaning that closing an account is a manual console step.
+- Member accounts have no root user credentials.

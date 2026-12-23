@@ -27,7 +27,7 @@ variable "bedrock_account_email" {
 }
 
 variable "deny_bedrock_in_management_account" {
-  description = "Explicitly deny Bedrock inference to the management account's admin role and the AdministratorAccess permission set."
+  description = "Explicitly deny Bedrock inference to the AdministratorAccess permission set."
   type        = bool
   default     = true
 }

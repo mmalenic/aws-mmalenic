@@ -4,10 +4,11 @@ resource "aws_organizations_organization" "this" {
   feature_set          = "ALL"
   enabled_policy_types = ["SERVICE_CONTROL_POLICY"]
 
+  # Services with trusted access.
+  aws_service_access_principals = ["iam.amazonaws.com", "sso.amazonaws.com"]
+
   lifecycle {
     prevent_destroy = true
-    # If an AWS service activates something like trusted access don't let terraform disable it.
-    ignore_changes = [aws_service_access_principals]
   }
 }
 

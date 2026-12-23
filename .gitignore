@@ -1,0 +1,27 @@
+# Terraform working files
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+
+# Saved plans contain resource values.
+*.tfplan
+
+# Local overrides and CLI config (may hold credentials or tokens).
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Terraform values.
+terraform.tfvars
+*.auto.tfvars
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store

@@ -12,3 +12,11 @@ real_charges_alert_emails = ["you@example.com"]
 
 # Optional monthly limit of the AI cost budget in USD.
 # ai_cost_budget_limit_usd = 250
+
+# Your IAM Identity Center user.
+# identity_center_user = {
+#   user_name   = "you"
+#   given_name  = "Your"
+#   family_name = "Name"
+#   email       = "you@example.com"
+# }

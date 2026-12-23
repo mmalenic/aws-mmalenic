@@ -27,7 +27,7 @@ variable "bedrock_account_email" {
 }
 
 variable "deny_bedrock_in_management_account" {
-  description = "Attach an explicit deny on Bedrock inference to the management account's admin role."
+  description = "Explicitly deny Bedrock inference to the management account's admin role and the AdministratorAccess permission set."
   type        = bool
   default     = true
 }
@@ -47,4 +47,15 @@ variable "ai_cost_budget_limit_usd" {
   description = "Monthly limit in USD for the AI cost budget."
   type        = number
   default     = 250
+}
+
+variable "identity_center_user" {
+  description = "IAM Identity Center user."
+  type = object({
+    user_name   = string
+    given_name  = string
+    family_name = string
+    email       = string
+  })
+  default = null
 }

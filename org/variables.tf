@@ -46,5 +46,5 @@ variable "real_charges_alert_emails" {
 variable "ai_cost_budget_limit_usd" {
   description = "Monthly limit in USD for the AI cost budget."
   type        = number
-  default     = 300
+  default     = 250
 }

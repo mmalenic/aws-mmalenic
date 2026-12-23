@@ -11,4 +11,4 @@ real_charges_alert_emails = ["you@example.com"]
 # real_charges_limit_usd = 50
 
 # Optional monthly limit of the AI cost budget in USD.
-# ai_cost_budget_limit_usd = 300
+# ai_cost_budget_limit_usd = 250

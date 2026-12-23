@@ -16,7 +16,8 @@ locals {
       Metrics     = ["PublicOnDemandCost"]
       FilterExpression = {
         And = [
-          { Dimensions = { Key = "SERVICE", Values = ["Amazon Bedrock"] } },
+          { Dimensions = { Key = "RECORD_TYPE", Values = ["Usage"], MatchOptions = ["CONTAINS"] } },
+          { Dimensions = { Key = "USAGE_TYPE_GROUP", Values = ["Bedrock: Inference Model (Token)"] } },
           { Dimensions = { Key = "LINKED_ACCOUNT", Values = [aws_organizations_account.bedrock.id] } },
         ]
       }

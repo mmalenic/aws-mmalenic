@@ -36,6 +36,7 @@ repos:
     hooks:
       - id: prettier
         language_version: lts
+        args: [--prose-wrap=always, --print-width=120]
 
   - repo: local
     hooks:

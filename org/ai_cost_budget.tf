@@ -55,7 +55,6 @@ resource "terraform_data" "ai_cost_budget_teardown" {
   input = {
     account_id  = var.management_account_id
     budget_name = local.ai_cost_budget_name
-    aws_profile = var.aws_profile
     script      = "${path.module}/scripts/ai-cost-budget.sh"
   }
 
@@ -65,7 +64,6 @@ resource "terraform_data" "ai_cost_budget_teardown" {
     when    = destroy
     command = "${self.input.script} delete"
     environment = {
-      AWS_PROFILE = self.input.aws_profile
       ACCOUNT_ID  = self.input.account_id
       BUDGET_NAME = self.input.budget_name
     }
@@ -81,7 +79,6 @@ resource "terraform_data" "ai_cost_budget" {
   provisioner "local-exec" {
     command = "${path.module}/scripts/ai-cost-budget.sh apply"
     environment = {
-      AWS_PROFILE   = var.aws_profile
       ACCOUNT_ID    = var.management_account_id
       BUDGET_NAME   = local.ai_cost_budget_name
       BUDGET        = jsonencode(local.ai_cost_budget.budget)

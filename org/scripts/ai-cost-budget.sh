@@ -6,7 +6,7 @@
 #   ai-cost-budget.sh delete   delete the action and the budget
 #
 # Environment set by Terraform:
-#   AWS_PROFILE, ACCOUNT_ID, BUDGET_NAME   always
+#   ACCOUNT_ID, BUDGET_NAME                always
 #   BUDGET                                 apply: the Budget object
 #   NOTIFICATION, SUBSCRIBERS              apply: the budget alert
 #   RESOURCE_TAGS, TAG_KEYS                apply: the budget's tags, and their keys one per line

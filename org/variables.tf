@@ -1,9 +1,3 @@
-variable "aws_profile" {
-  description = "AWS profile with administrator access to the management account."
-  type        = string
-  default     = "mmalenic_admin"
-}
-
 variable "region" {
   description = "Region for the provider. Organizations, IAM and Budgets are global, so this only sets where API calls are sent."
   type        = string

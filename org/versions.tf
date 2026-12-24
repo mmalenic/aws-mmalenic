@@ -4,7 +4,6 @@ terraform {
   backend "s3" {
     key          = "org/terraform.tfstate"
     region       = "ap-southeast-2"
-    profile      = "mmalenic_admin"
     use_lockfile = true
     encrypt      = true
   }

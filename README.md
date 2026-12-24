@@ -88,7 +88,8 @@ pre-commit install && pre-commit run --all-files
 
 - The `org/` state is in the S3 bucket from `backend/` which costs cents per month.
 - `backend/` keeps its own state locally, since it creates the bucket the other state goes in. It's only needed again to
-  change the bucket. On a machine without that state the bucket can be imported to modify the state.
+  change the bucket. On a machine without the state, import the bucket with
+  `terraform -chdir=backend apply -var import_bucket=true`.
 - The organization and the member account have `prevent_destroy` set meaning that closing an account is a manual console
   step.
 - Member accounts have no root user credentials.

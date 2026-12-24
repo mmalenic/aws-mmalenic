@@ -8,3 +8,9 @@ variable "region" {
   type        = string
   default     = "ap-southeast-2"
 }
+
+variable "import_bucket" {
+  description = "Import the existing state bucket instead of creating it."
+  type        = bool
+  default     = false
+}

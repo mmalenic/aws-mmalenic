@@ -1,0 +1,2 @@
+# Copy to backend.hcl then run `terraform init -backend-config=backend.hcl`
+bucket = "aws-mmalenic-tfstate-123456789012"

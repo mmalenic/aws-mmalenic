@@ -11,6 +11,11 @@ output "access_portal_url" {
   value       = local.identity_center ? "https://${local.identity_store_id}.awsapps.com/start" : null
 }
 
+output "state_bucket" {
+  description = "The bucket for backend.hcl."
+  value       = aws_s3_bucket.state.id
+}
+
 output "identity_center_region" {
   value = local.identity_center ? var.region : null
 }

@@ -26,8 +26,8 @@ clients/aws-profiles.sh                                                # writes 
 echo 'source ~/projects/aws-mmalenic/clients/aliases.sh' >> ~/.zshrc   # or ~/.bashrc
 ```
 
-The local aliases provide example configs for coding agents like Claude Code, Codex, opencode and pi. The profiles add
-the necessary AWS profiles that alises can use through the bedrock account, including:
+The local aliases provide example configs for coding agents like Claude Code, Codex, opencode, pi, Hermes Agent and Kilo
+Code. The profiles add the necessary AWS profiles that alises can use through the bedrock account, including:
 
 | Profile                  | Description                                      |
 | ------------------------ | ------------------------------------------------ |
@@ -36,6 +36,15 @@ the necessary AWS profiles that alises can use through the bedrock account, incl
 | `mmalenic_bedrock_admin` | `AdministratorAccess` in the `bedrock` account.  |
 
 They share the `mmalenic` sso-session.
+
+Sign in with `mmalenic-login`. The pi and Kilo Code aliases need [Granted](https://granted.dev), as they use it to get
+credentials each time they run, and it signs in when needed. The other aliases use the profile, so to sign in to those
+with Granted, export its token to `~/.aws/sso/cache`:
+
+```sh
+granted settings set --setting ExportSSOToken --value true
+assume mmalenic_bedrock
+```
 
 ## Deploy steps
 

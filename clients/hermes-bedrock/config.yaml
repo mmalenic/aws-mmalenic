@@ -1,0 +1,7 @@
+# Hermes Agent on bedrock.
+model:
+  provider: bedrock
+  default: global.anthropic.claude-sonnet-5-6
+
+bedrock:
+  region: ap-southeast-2

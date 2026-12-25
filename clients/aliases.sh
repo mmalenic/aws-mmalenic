@@ -36,5 +36,32 @@ function codex-bedrock {
 # settings below apply even when a shared opencode server is already running.
 alias opencode-bedrock='AWS_PROFILE=mmalenic_bedrock AWS_REGION=ap-southeast-2 OPENCODE_CONFIG="$AWS_MMALENIC_CLIENTS/opencode-bedrock.json" opencode --standalone'
 
-# pi, any Bedrock model. Default model: Sonnet 5.5; pass --model to change it.
-alias pi-bedrock='AWS_PROFILE=mmalenic_bedrock AWS_REGION=ap-southeast-2 pi --provider amazon-bedrock --model global.anthropic.claude-sonnet-5-5'
+# Run a command using credentials from Granted for the bedrock account.
+function mmalenic-bedrock-exec {
+  (
+    unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_BEARER_TOKEN_BEDROCK AWS_PROFILE
+    export GRANTED_ALIAS_CONFIGURED=true
+    . assume mmalenic_bedrock
+    if [ "$AWS_PROFILE" != mmalenic_bedrock ] || [ -z "$AWS_ACCESS_KEY_ID" ]; then
+      echo "mmalenic-bedrock-exec: couldn't get credentials for mmalenic_bedrock using Granted." >&2
+      exit 1
+    fi
+    unset AWS_PROFILE
+    exec "$@"
+  )
+}
+
+# pi, any Bedrock model.
+unalias pi-bedrock 2>/dev/null
+function pi-bedrock {
+  mmalenic-bedrock-exec pi --provider amazon-bedrock --model global.anthropic.claude-sonnet-5-5 "$@"
+}
+
+# Kilo Code CLI, any Bedrock model.
+unalias kilo-bedrock 2>/dev/null
+function kilo-bedrock {
+  mmalenic-bedrock-exec env KILO_CONFIG="$AWS_MMALENIC_CLIENTS/kilo-bedrock.json" kilo "$@"
+}
+
+# Hermes Agent, any Bedrock model.
+alias hermes-bedrock='env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN -u AWS_BEARER_TOKEN_BEDROCK AWS_PROFILE=mmalenic_bedrock AWS_REGION=ap-southeast-2 HERMES_HOME="$HOME/.hermes-bedrock" HERMES_MANAGED_DIR="$AWS_MMALENIC_CLIENTS/hermes-bedrock" hermes'
